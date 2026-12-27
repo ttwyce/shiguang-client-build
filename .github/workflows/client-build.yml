@@ -235,8 +235,8 @@ jobs:
           body: |
             ## 拾光客户端 v${{ needs.prepare.outputs.version }}
 
-            - Windows x64：`shiguang-v${{ needs.prepare.outputs.version }}-windows-x64.zip`
-            - Android arm64-v8a：`shiguang-v${{ needs.prepare.outputs.version }}-arm64-v8a.apk`
+            - Windows x64：`shiguang-${{ needs.prepare.outputs.version }}-windows-x64.zip`
+            - Android arm64-v8a：`shiguang-${{ needs.prepare.outputs.version }}-arm64-v8a.apk`
 
             构建来源：私有仓库 `ttwyce/video-parse-platform-client`，source ref `${{ needs.prepare.outputs.source_ref }}`，提交 `${{ needs.prepare.outputs.commit }}`。
           files: dist/*

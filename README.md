@@ -4,8 +4,8 @@
 
 ## 构建内容
 
-- **Windows x64**：`flutter build windows --release`，打包为 `shiguang-v<版本>-windows-x64.zip`
-- **Android arm64-v8a**：`flutter build apk --release --split-per-abi --target-platform android-arm64`，产物为 `shiguang-v<版本>-arm64-v8a.apk`（默认只打 arm64 单架构分包）
+- **Windows x64**：`flutter build windows --release`，打包为 `shiguang-<版本>-windows-x64.zip`
+- **Android arm64-v8a**：`flutter build apk --release --split-per-abi --target-platform android-arm64`，产物为 `shiguang-<版本>-arm64-v8a.apk`（默认只打 arm64 单架构分包）
 - 构建完成后会在本仓库自动发布 GitHub Release，并提供公开下载直链，供拾光「更新配置」使用。
 
 ## 触发方式
