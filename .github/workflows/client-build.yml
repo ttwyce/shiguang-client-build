@@ -202,11 +202,32 @@ jobs:
           if (!(Test-Path $out)) { throw "Windows 构建产物打包失败" }
           Get-ChildItem dist | Format-Table Name, Length
 
+      - name: Install Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "未找到 Inno Setup 编译器 ISCC.exe" }
+          Write-Output "ISCC=$iscc"
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build Windows installer
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          if (!(Test-Path $env:ISCC)) { throw "ISCC 不可用：$env:ISCC" }
+          & $env:ISCC "/DMyAppVersion=$env:VERSION" "windows\installer\shiguang.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup 编译失败，退出码 $LASTEXITCODE" }
+          $setup = "dist\shiguang-$env:VERSION-windows-x64-setup.exe"
+          if (!(Test-Path $setup)) { throw "未生成安装器：$setup" }
+          Get-ChildItem dist | Format-Table Name, Length
+
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-x64-release
-          path: src/client/dist/*.zip
+          path: |
+            src/client/dist/*.zip
+            src/client/dist/*-setup.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -235,7 +256,8 @@ jobs:
           body: |
             ## 拾光客户端 v${{ needs.prepare.outputs.version }}
 
-            - Windows x64：`shiguang-${{ needs.prepare.outputs.version }}-windows-x64.zip`
+            - Windows x64 安装器（推荐，双击进入中文安装向导，当前用户安装免管理员）：`shiguang-${{ needs.prepare.outputs.version }}-windows-x64-setup.exe`
+            - Windows x64 便携版：`shiguang-${{ needs.prepare.outputs.version }}-windows-x64.zip`
             - Android arm64-v8a：`shiguang-${{ needs.prepare.outputs.version }}-arm64-v8a.apk`
 
             构建来源：私有仓库 `ttwyce/video-parse-platform-client`，source ref `${{ needs.prepare.outputs.source_ref }}`，提交 `${{ needs.prepare.outputs.commit }}`。
